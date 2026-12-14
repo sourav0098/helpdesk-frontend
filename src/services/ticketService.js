@@ -1,16 +1,18 @@
-
+// Fetch tickets with pagination and optional filters
 export const getTickets = async (
   token,
   page = 1,
   limit = 10,
   status = "",
-  priority = ""
+  priority = "",
 ) => {
+  // Build query parameters for pagination
   const params = new URLSearchParams({
     page,
     limit,
   });
 
+  // Add filters only when a value is provided
   if (status) {
     params.append("status", status);
   }
@@ -19,6 +21,7 @@ export const getTickets = async (
     params.append("priority", priority);
   }
 
+  // Send GET request to fetch tickets
   const response = await fetch(
     `${import.meta.env.VITE_API_URL}/tickets?${params}`,
     {
@@ -26,9 +29,50 @@ export const getTickets = async (
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    }
+    },
   );
 
+  // Convert JSON response into a JavaScript object
+  const data = await response.json();
+
+  return { response, data };
+};
+
+// Fetch a single ticket using its ID
+export const getTicketById = async (token, id) => {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_URL}/tickets/${id}`,
+    {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+
+  // Read the ticket details returned by the backend
+  const data = await response.json();
+
+  return { response, data };
+};
+
+// Update an existing ticket
+export const updateTicket = async (token, id, updatedTicket) => {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_URL}/tickets/${id}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+
+      // Convert the updated ticket object into JSON
+      body: JSON.stringify(updatedTicket),
+    },
+  );
+
+  // Read the backend response
   const data = await response.json();
 
   return { response, data };

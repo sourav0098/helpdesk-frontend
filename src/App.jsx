@@ -9,6 +9,7 @@ import Profile from "./pages/Profile";
 
 import DashboardLayout from "./components/DashboardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
+import TicketDetails from "./pages/TicketDetails";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route element={<DashboardLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/tickets" element={<Tickets />} />
+          <Route path="/tickets/:id" element={<TicketDetails/>} />
           <Route path="/create-ticket" element={<CreateTicket />} />
           <Route path="/profile" element={<Profile />} />
         </Route>

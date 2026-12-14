@@ -67,7 +67,7 @@ function Tickets() {
     setCurrentPage(1);
   };
 
-  // Search within the tickets currently loaded from the backend
+  // Search within the tickets currently loaded from the backend based on subject, category and ticket id
   const filteredTickets = tickets.filter((ticket) => {
     const searchText = search.toLowerCase();
 
@@ -167,10 +167,10 @@ function Tickets() {
           <thead className="bg-slate-50 text-slate-500 text-sm">
             <tr>
               <th className="p-4 font-medium">Ticket ID</th>
-              <th className="p-4 font-medium">Title</th>
+              <th className="p-4 font-medium">Subject</th>
               <th className="p-4 font-medium">Category</th>
-              <th className="p-4 font-medium">Priority</th>
               <th className="p-4 font-medium">Status</th>
+              <th className="p-4 font-medium">Priority</th>
               <th className="p-4 font-medium">Created</th>
             </tr>
           </thead>
@@ -182,29 +182,18 @@ function Tickets() {
                   <tr key={ticket._id} className="hover:bg-slate-50">
                     <td className="p-4 text-slate-500">{ticket._id}</td>
 
-                    <td className="p-4 font-medium text-slate-800">
-                      {ticket.subject}
+                    {/* Link to ticket detail page */}
+                    <td className="p-4 ">
+                      <Link
+                        to={`/tickets/${ticket._id}`}
+                        className="font-medium text-blue-600 hover:underline"
+                      >
+                        {ticket.subject}
+                      </Link>
                     </td>
 
                     <td className="p-4 text-slate-600 capitalize">
                       {ticket.category}
-                    </td>
-
-                    {/* Show priority with a different color */}
-                    <td className="p-4">
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${
-                          ticket.priority === "urgent"
-                            ? "bg-purple-100 text-purple-700"
-                            : ticket.priority === "high"
-                              ? "bg-red-100 text-red-700"
-                              : ticket.priority === "medium"
-                                ? "bg-yellow-100 text-yellow-700"
-                                : "bg-green-100 text-green-700"
-                        }`}
-                      >
-                        {ticket.priority}
-                      </span>
                     </td>
 
                     {/* Show status with a different color */}
@@ -227,6 +216,23 @@ function Tickets() {
                               word.charAt(0).toUpperCase() + word.slice(1),
                           )
                           .join(" ")}
+                      </span>
+                    </td>
+
+                    {/* Show priority with a different color */}
+                    <td className="p-4">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${
+                          ticket.priority === "urgent"
+                            ? "bg-purple-100 text-purple-700"
+                            : ticket.priority === "high"
+                              ? "bg-red-100 text-red-700"
+                              : ticket.priority === "medium"
+                                ? "bg-yellow-100 text-yellow-700"
+                                : "bg-green-100 text-green-700"
+                        }`}
+                      >
+                        {ticket.priority}
                       </span>
                     </td>
 
