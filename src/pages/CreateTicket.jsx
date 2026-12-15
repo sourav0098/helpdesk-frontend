@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { z } from "zod";
 import { useAuth } from "../context/AuthContext";
@@ -26,7 +27,7 @@ function CreateTicket() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState("");
 
-  // useState to track the form data
+  // Store form data
   const [formData, setFormData] = useState({
     subject: "",
     category: "",
@@ -36,10 +37,20 @@ function CreateTicket() {
 
   // Update the corresponding field whenever the user enters a value
   const handleChange = (e) => {
+    const { name, value } = e.target;
+
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value,
+      [name]: value,
     });
+
+    // Clear the validation error for the field being corrected
+    setErrors({
+      ...errors,
+      [name]: undefined,
+    });
+
+    setApiError("");
   };
 
   const handleSubmit = async (e) => {
@@ -68,7 +79,12 @@ function CreateTicket() {
       toast.success("Ticket created successfully!");
 
       // Reset the form after successful ticket creation
-      setFormData({ subject: "", category: "", priority: "", description: "" });
+      setFormData({
+        subject: "",
+        category: "",
+        priority: "",
+        description: "",
+      });
     } catch (error) {
       setApiError(error.message);
     } finally {
@@ -76,20 +92,29 @@ function CreateTicket() {
     }
   };
 
+  const inputStyles =
+    "w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50";
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-slate-800">Create Ticket</h1>
 
-      <p className="text-slate-500 mt-2">Submit a new support request.</p>
+      <p className="mt-2 text-sm text-slate-500">
+        Submit a new support request.
+      </p>
 
-      <div className="bg-white p-6 rounded-xl shadow-sm mt-8 max-w-2xl">
-        {/* Any backend error */}
-        {apiError && <p className="mb-4 text-sm text-red-600">{apiError}</p>}
-        
+      <div className="mt-8 max-w-2xl rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+        {/* Backend Error */}
+        {apiError && (
+          <p className="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+            {apiError}
+          </p>
+        )}
+
         <form onSubmit={handleSubmit}>
           {/* Ticket Subject */}
           <div className="mb-5">
-            <label className="block text-sm font-medium text-slate-700 mb-2">
+            <label className="mb-2 block text-sm font-medium text-slate-700">
               Subject
             </label>
 
@@ -99,16 +124,20 @@ function CreateTicket() {
               value={formData.subject}
               onChange={handleChange}
               placeholder="Enter subject"
-              className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+              disabled={isSubmitting}
+              className={inputStyles}
             />
+
             {errors.subject && (
-              <p className="mt-1 text-sm text-red-500">{errors.subject[0]}</p>
+              <p className="mt-1 text-sm text-red-600">
+                {errors.subject[0]}
+              </p>
             )}
           </div>
 
           {/* Category */}
           <div className="mb-5">
-            <label className="block text-sm font-medium text-slate-700 mb-2">
+            <label className="mb-2 block text-sm font-medium text-slate-700">
               Category
             </label>
 
@@ -116,7 +145,8 @@ function CreateTicket() {
               name="category"
               value={formData.category}
               onChange={handleChange}
-              className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+              disabled={isSubmitting}
+              className={inputStyles}
             >
               <option value="">Select a category</option>
               <option value="technical">Technical Issue</option>
@@ -124,14 +154,17 @@ function CreateTicket() {
               <option value="account">Account Issue</option>
               <option value="other">Other</option>
             </select>
+
             {errors.category && (
-              <p className="mt-1 text-sm text-red-500">{errors.category[0]}</p>
+              <p className="mt-1 text-sm text-red-600">
+                {errors.category[0]}
+              </p>
             )}
           </div>
 
           {/* Priority */}
           <div className="mb-5">
-            <label className="block text-sm font-medium text-slate-700 mb-2">
+            <label className="mb-2 block text-sm font-medium text-slate-700">
               Priority
             </label>
 
@@ -139,7 +172,8 @@ function CreateTicket() {
               name="priority"
               value={formData.priority}
               onChange={handleChange}
-              className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500"
+              disabled={isSubmitting}
+              className={inputStyles}
             >
               <option value="">Select priority</option>
               <option value="low">Low</option>
@@ -147,14 +181,17 @@ function CreateTicket() {
               <option value="high">High</option>
               <option value="urgent">Urgent</option>
             </select>
+
             {errors.priority && (
-              <p className="mt-1 text-sm text-red-500">{errors.priority[0]}</p>
+              <p className="mt-1 text-sm text-red-600">
+                {errors.priority[0]}
+              </p>
             )}
           </div>
 
           {/* Description */}
           <div className="mb-6">
-            <label className="block text-sm font-medium text-slate-700 mb-2">
+            <label className="mb-2 block text-sm font-medium text-slate-700">
               Description
             </label>
 
@@ -164,10 +201,12 @@ function CreateTicket() {
               onChange={handleChange}
               rows="5"
               placeholder="Describe your issue in detail..."
-              className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              disabled={isSubmitting}
+              className={`${inputStyles} resize-none`}
             />
+
             {errors.description && (
-              <p className="mt-1 text-sm text-red-500">
+              <p className="mt-1 text-sm text-red-600">
                 {errors.description[0]}
               </p>
             )}
@@ -178,7 +217,7 @@ function CreateTicket() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 rounded-lg transition disabled:opacity-50"
+              className="cursor-pointer rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isSubmitting ? "Submitting..." : "Submit Ticket"}
             </button>

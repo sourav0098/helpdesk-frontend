@@ -96,77 +96,95 @@ function TicketDetails() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Page heading */}
-      <div>
-        <div className="mb-6">
-          {/* Subject and status */}
-          <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold">{ticket.subject}</h1>
+    <div className="space-y-8">
+      {/* Main Content */}
+      <div className="flex flex-col gap-6 lg:flex-row">
+        {/* Left Side: Ticket Details and Description */}
+        <div className="flex-1 rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+          {/* Ticket Header */}
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-slate-800">
+                {ticket.subject}
+              </h1>
 
-            <span className="rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-700 capitalize">
+              <p className="mt-2 text-sm text-slate-500">
+                Ticket #{ticket._id}
+              </p>
+            </div>
+
+            {/* Ticket Status */}
+            <span
+              className={`inline-flex min-w-24 shrink-0 items-center justify-center rounded-full px-3 py-1 text-sm font-medium capitalize ${
+                ticket.status === "open"
+                  ? "bg-blue-200 text-blue-800"
+                  : ticket.status === "in-progress"
+                    ? "bg-orange-200 text-orange-800"
+                    : ticket.status === "resolved"
+                      ? "bg-green-200 text-green-800"
+                      : "bg-slate-200 text-slate-800"
+              }`}
+            >
               {ticket.status.replace("-", " ")}
             </span>
           </div>
 
-          {/* Ticket ID and creation date */}
-          <div className="mt-2 flex items-center justify-between text-sm text-gray-500">
-            <p>Ticket #{ticket._id}</p>
-            <p>
-              {new Date(ticket.createdAt).toLocaleString("en-US", {
-                month: "short",
+          {/* Creation Date and Ticket Actions */}
+          <div className=" flex flex-wrap items-center justify-between gap-3">
+            {/* Creation Date */}
+            <p className="text-sm text-slate-500">
+              Created on:{" "}
+              {new Date(ticket.createdAt).toLocaleString("en-IN", {
                 day: "2-digit",
+                month: "short",
                 year: "numeric",
                 hour: "2-digit",
                 minute: "2-digit",
               })}
             </p>
-          </div>
 
-          {/* All authenticated roles can access the edit option */}
-          <div className="mt-2 flex justify-start">
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="flex items-center gap-2 rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
-            >
-              Edit Ticket
-            </button>
-
-            {/* Only admins can delete tickets */}
-            {user?.role === "admin" && (
+            {/* Ticket Actions */}
+            <div className="flex flex-wrap gap-3">
               <button
-                onClick={() => setIsDeleteModalOpen(true)}
-                disabled={isDeleting}
-                className="rounded-md bg-red-600 ml-4 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
+                onClick={() => setIsModalOpen(true)}
+                className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 cursor-pointer"
               >
-                {isDeleting ? "Deleting..." : "Delete Ticket"}
+                Edit Ticket
               </button>
-            )}
-          </div>
-        </div>
-      </div>
 
-      {/* Main content */}
-      <div className="flex flex-col gap-6 lg:flex-row">
-        {/* Left side: ticket description */}
-        <div className="flex-1 rounded-xl border border-slate-200 bg-white p-6">
+              {user?.role === "admin" && (
+                <button
+                  onClick={() => setIsDeleteModalOpen(true)}
+                  disabled={isDeleting}
+                  className="rounded-lg border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+                >
+                  {isDeleting ? "Deleting..." : "Delete Ticket"}
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Divider */}
+          <div className="my-6 border-t border-slate-100" />
+
+          {/* Ticket Description */}
           <h2 className="mb-4 text-lg font-semibold text-slate-800">
             Description
           </h2>
 
-          <p className="whitespace-pre-wrap leading-7 text-slate-600">
+          <p className="whitespace-pre-wrap text-sm leading-7 text-slate-600">
             {ticket.description}
           </p>
         </div>
 
-        {/* Right side: ticket information and assignment */}
+        {/* Right Side: Ticket Information and Assignment */}
         <TicketInfo ticket={ticket} user={user} />
       </div>
 
       {/* Comments Section */}
       <CommentsSection ticketId={id} />
 
-      {/* Edit ticket modal */}
+      {/* Edit Ticket Modal */}
       <EditTicketModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -175,7 +193,7 @@ function TicketDetails() {
         onSave={handleTicketSave}
       />
 
-      {/* Confirm deletion before removing the ticket */}
+      {/* Confirm Delete Modal */}
       <ConfirmDeleteModal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}

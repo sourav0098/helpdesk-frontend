@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { getComments, addComment } from "../services/commentService";
@@ -80,7 +81,7 @@ function CommentsSection({ ticketId }) {
   }, [token, ticketId]);
 
   return (
-    <div className="mt-8 rounded-lg border border-slate-200 bg-white p-6">
+    <div className="mt-8 rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
       {/* Conversation header */}
       <div className="mb-5">
         <h2 className="text-lg font-semibold text-slate-800">Conversation</h2>
@@ -146,7 +147,13 @@ function CommentsSection({ ticketId }) {
                       </span>
 
                       <span className="text-slate-400">
-                        {new Date(comment.createdAt).toLocaleString()}
+                        {new Date(comment.createdAt).toLocaleString("en-IN", {
+                          month: "short",
+                          day: "2-digit",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </span>
                     </div>
 
@@ -171,7 +178,7 @@ function CommentsSection({ ticketId }) {
       {/* Reply form */}
       <form
         onSubmit={handleSubmit}
-        className="mt-8 border-t border-slate-200 pt-5"
+        className="mt-8 border-t border-slate-100 pt-5"
       >
         <label className="mb-2 block text-sm font-medium text-slate-700">
           Write a reply
@@ -184,13 +191,13 @@ function CommentsSection({ ticketId }) {
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Type your message..."
             disabled={isSending}
-            className="w-full resize-none rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
+            className="w-full resize-none rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
           />
 
           <button
             type="submit"
             disabled={isSending || isLoading || !message.trim()}
-            className="flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSending ? "Sending..." : "Send"}
           </button>

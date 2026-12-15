@@ -1,11 +1,12 @@
+
 import { useAuth } from "../context/AuthContext";
 import { useState } from "react";
 import { z } from "zod";
 
 // Validate profile form fields
 const profileSchema = z.object({
-  fname: z.string().min(1, "First name is required"),
-  lname: z.string().min(1, "Last name is required"),
+  fname: z.string().trim().min(1, "First name is required"),
+  lname: z.string().trim().min(1, "Last name is required"),
   email: z.email("Please enter a valid email"),
 });
 
@@ -34,32 +35,37 @@ function Profile() {
       ...formData,
       [name]: value,
     });
+
+    // Clear the error for the field being edited
+    setErrors({
+      ...errors,
+      [name]: undefined,
+    });
   };
 
   // Handle profile form submission
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Check form data against validation schema
     const result = profileSchema.safeParse(formData);
 
     if (!result.success) {
-      // Convert Zod errors into field-specific errors
       setErrors(z.flattenError(result.error).fieldErrors);
       return;
     }
 
-    // Clear previous validation errors
     setErrors({});
   };
 
-  // Handle cancel btn
+  // Handle cancel button
   const handleCancel = () => {
     setFormData({
       fname: user.fname,
       lname: user.lname,
       email: user.email,
     });
+
+    setErrors({});
     setIsEditing(false);
   };
 
@@ -67,15 +73,17 @@ function Profile() {
     <div>
       <h1 className="text-2xl font-bold text-slate-800">My Profile</h1>
 
-      <p className="text-slate-500 mt-2">Manage your account information.</p>
+      <p className="mt-2 text-sm text-slate-500">
+        Manage your account information.
+      </p>
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white p-8 rounded-xl shadow-sm mt-8 max-w-2xl"
+        className="mt-8 max-w-2xl rounded-xl border border-slate-100 bg-white p-8 shadow-sm"
       >
         {/* Profile Header */}
-        <div className="flex items-center gap-5 mb-8">
-          <div className="w-16 h-16 rounded-full bg-blue-600 text-white flex items-center justify-center text-2xl font-bold">
+        <div className="mb-8 flex items-center gap-5">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 text-2xl font-bold text-white">
             {user.fname.charAt(0).toUpperCase()}
           </div>
 
@@ -90,7 +98,7 @@ function Profile() {
 
         {/* First Name */}
         <div className="mb-5">
-          <label className="block text-sm font-medium text-slate-700 mb-2">
+          <label className="mb-2 block text-sm font-medium text-slate-700">
             First Name
           </label>
 
@@ -100,16 +108,17 @@ function Profile() {
             value={formData.fname}
             onChange={handleChange}
             disabled={!isEditing}
-            className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100 disabled:cursor-not-allowed"
+            className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50"
           />
+
           {errors.fname && (
-            <p className="text-red-500 text-sm mt-1">{errors.fname[0]}</p>
+            <p className="mt-1 text-sm text-red-600">{errors.fname[0]}</p>
           )}
         </div>
 
         {/* Last Name */}
         <div className="mb-5">
-          <label className="block text-sm font-medium text-slate-700 mb-2">
+          <label className="mb-2 block text-sm font-medium text-slate-700">
             Last Name
           </label>
 
@@ -119,16 +128,17 @@ function Profile() {
             value={formData.lname}
             onChange={handleChange}
             disabled={!isEditing}
-            className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100 disabled:cursor-not-allowed"
+            className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50"
           />
+
           {errors.lname && (
-            <p className="text-red-500 text-sm mt-1">{errors.lname[0]}</p>
+            <p className="mt-1 text-sm text-red-600">{errors.lname[0]}</p>
           )}
         </div>
 
         {/* Email */}
         <div className="mb-5">
-          <label className="block text-sm font-medium text-slate-700 mb-2">
+          <label className="mb-2 block text-sm font-medium text-slate-700">
             Email Address
           </label>
 
@@ -138,42 +148,46 @@ function Profile() {
             value={formData.email}
             onChange={handleChange}
             disabled={!isEditing}
-            className="w-full border border-slate-300 rounded-lg px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-slate-100 disabled:cursor-not-allowed"
+            className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50"
           />
+
           {errors.email && (
-            <p className="text-red-500 text-sm mt-1">{errors.email[0]}</p>
+            <p className="mt-1 text-sm text-red-600">{errors.email[0]}</p>
           )}
         </div>
 
-        {/* Save */}
-        <div className="flex justify-end gap-3">
+        {/* Profile Actions */}
+        <div className="flex justify-end gap-3 border-slate-100 pt-5">
           {!isEditing && (
             <button
               type="button"
-              onClick={() => setIsEditing(true)}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium"
+              onClick={() => {
+                setErrors({});
+                setIsEditing(true);
+              }}
+              className="cursor-pointer rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
             >
               Edit Profile
             </button>
           )}
-          {isEditing && (
-            <button
-              type="button"
-              onClick={handleCancel}
-              className="border border-slate-300 hover:bg-slate-100 text-slate-700 px-6 py-3 rounded-lg font-medium"
-            >
-              Cancel
-            </button>
-          )}
 
           {isEditing && (
-            <button
-              type="submit"
-              disabled={!isEditing}
-              className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Save Changes
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="cursor-pointer rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="submit"
+                className="cursor-pointer rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+              >
+                Save Changes
+              </button>
+            </>
           )}
         </div>
       </form>

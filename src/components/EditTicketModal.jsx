@@ -239,7 +239,7 @@ function EditTicketModal({ isOpen, onClose, ticket, user, onSave }) {
             type="button"
             onClick={onClose}
             disabled={isUpdating}
-            className="rounded-md border border-gray-300 px-4 py-2"
+            className="rounded-md border border-gray-300 px-4 py-2 cursor-pointer"
           >
             Cancel
           </button>
@@ -247,7 +247,7 @@ function EditTicketModal({ isOpen, onClose, ticket, user, onSave }) {
           <button
             type="submit"
             disabled={isUpdating}
-            className="rounded-md bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
+            className="rounded-md bg-blue-600 px-4 py-2 cursor-pointer text-white disabled:opacity-50"
           >
             {isUpdating ? "Saving..." : "Save Changes"}
           </button>

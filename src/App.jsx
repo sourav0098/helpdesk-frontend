@@ -1,7 +1,7 @@
 import { Routes, Route } from "react-router";
 import { Toaster } from "sonner";
 
-import Home from "./pages/Home";
+import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Tickets from "./pages/Tickets";
@@ -33,7 +33,7 @@ function App() {
         <Route element={<ProtectedRoute />}>
           {/* Dashboard layout */}
           <Route element={<DashboardLayout />}>
-            <Route path="/" element={<Home />} />
+            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/agents" element={<Agents />} />
             <Route path="/tickets" element={<Tickets />} />
             <Route path="/tickets/:id" element={<TicketDetails />} />

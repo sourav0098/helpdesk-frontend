@@ -29,7 +29,7 @@ function ConfirmAgentStatusModal({
             type="button"
             onClick={onClose}
             disabled={isUpdating}
-            className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+            className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
           >
             Cancel
           </button>
@@ -38,7 +38,7 @@ function ConfirmAgentStatusModal({
             type="button"
             onClick={onConfirm}
             disabled={isUpdating}
-            className={`rounded-md px-4 py-2 text-sm font-medium text-white ${
+            className={`cursor-pointer rounded-md px-4 py-2 text-sm font-medium text-white ${
               isActive
                 ? "bg-red-600 hover:bg-red-700"
                 : "bg-green-600 hover:bg-green-700"

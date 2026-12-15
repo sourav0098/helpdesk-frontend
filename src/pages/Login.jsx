@@ -100,7 +100,7 @@ function Login() {
       setUser(data.user);
       setToken(data.token);
 
-      navigate("/");
+      navigate("/tickets");
 
       // Reset form fields
       setFormData({

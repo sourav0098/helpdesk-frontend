@@ -24,6 +24,20 @@ function Tickets() {
   // Limit of tickets on each page
   const limit = TICKET_CONFIG.ITEMS_PER_PAGE;
 
+  const statusStyles = {
+    open: "bg-blue-200 text-blue-800",
+    "in-progress": "bg-orange-200 text-orange-800",
+    resolved: "bg-green-200 text-green-800",
+    closed: "bg-slate-200 text-slate-800",
+  };
+
+  const priorityStyles = {
+    low: "bg-green-200 text-green-800",
+    medium: "bg-yellow-200 text-yellow-800",
+    high: "bg-orange-200 text-orange-800",
+    urgent: "bg-red-200 text-red-800",
+  };
+
   // Fetch tickets whenever the page or server-side filters change
   useEffect(() => {
     const fetchTickets = async () => {
@@ -103,162 +117,150 @@ function Tickets() {
 
   return (
     <div>
-      {/* Page heading */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Page Heading */}
+      <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-slate-800">All Tickets</h1>
-
-          <p className="text-slate-500 mt-2">
+          <p className="mt-2 text-sm text-slate-500">
             Manage and track all your support tickets.
           </p>
-
-          <p className="text-slate-500 mt-2">
-            Showing {filteredTickets.length} tickets out of {totalTickets}{" "}
-            tickets
+          <p className="mt-3 text-sm text-slate-500">
+            Showing {filteredTickets.length}
+            <span className="font-normal text-slate-500">
+              {" "}tickets out of {totalTickets} tickets
+            </span>
           </p>
         </div>
 
         <Link
           to="/create-ticket"
-          className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg font-medium text-center"
+          className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white hover:bg-blue-700"
         >
           Create Ticket
         </Link>
       </div>
 
-      {/* Search and filters */}
-      <div className="bg-white p-5 rounded-xl shadow-sm mt-8 flex flex-col md:flex-row gap-4">
-        <input
-          type="text"
-          placeholder="Search tickets..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="border border-slate-200 rounded-lg px-4 py-2 flex-1 outline-none focus:border-blue-500"
-        />
+      {/* Search and Filters */}
+      <div className="mt-8 rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+        <div className="flex flex-col gap-4 md:flex-row">
+          <input
+            type="text"
+            placeholder="Search tickets..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="flex-1 rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          />
 
-        <select
-          value={statusFilter}
-          onChange={handleStatusChange}
-          className="border border-slate-300 rounded-lg px-4 py-2 outline-none focus:border-blue-500"
-        >
-          <option value="">All Statuses</option>
-          <option value="open">Open</option>
-          <option value="in-progress">In Progress</option>
-          <option value="resolved">Resolved</option>
-          <option value="closed">Closed</option>
-        </select>
+          <select
+            value={statusFilter}
+            onChange={handleStatusChange}
+            className="rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          >
+            <option value="">All Statuses</option>
+            <option value="open">Open</option>
+            <option value="in-progress">In Progress</option>
+            <option value="resolved">Resolved</option>
+            <option value="closed">Closed</option>
+          </select>
 
-        <select
-          value={priorityFilter}
-          onChange={handlePriorityChange}
-          className="border border-slate-300 rounded-lg px-4 py-2 outline-none focus:border-blue-500"
-        >
-          <option value="">All Priorities</option>
-          <option value="low">Low</option>
-          <option value="medium">Medium</option>
-          <option value="high">High</option>
-          <option value="urgent">Urgent</option>
-        </select>
+          <select
+            value={priorityFilter}
+            onChange={handlePriorityChange}
+            className="rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          >
+            <option value="">All Priorities</option>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="urgent">Urgent</option>
+          </select>
+        </div>
       </div>
 
-      {/* Ticket table */}
-      <div className="bg-white rounded-xl shadow-sm mt-6 overflow-x-auto">
-        <table className="w-full text-left whitespace-nowrap">
-          <thead className="bg-slate-50 text-slate-500 text-sm">
-            <tr>
-              <th className="p-4 font-medium">Ticket ID</th>
-              <th className="p-4 font-medium">Subject</th>
-              <th className="p-4 font-medium">Category</th>
-              <th className="p-4 font-medium">Status</th>
-              <th className="p-4 font-medium">Priority</th>
-              <th className="p-4 font-medium">Created</th>
-            </tr>
-          </thead>
+      {/* Tickets Table */}
+      <div className="mt-8 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left whitespace-nowrap">
+            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <tr>
+                <th className="px-6 py-4 font-semibold">Ticket ID</th>
+                <th className="px-6 py-4 font-semibold">Subject</th>
+                <th className="px-6 py-4 font-semibold">Category</th>
+                <th className="px-6 py-4 font-semibold">Status</th>
+                <th className="px-6 py-4 font-semibold">Priority</th>
+                <th className="px-6 py-4 font-semibold">Created</th>
+              </tr>
+            </thead>
 
-          <tbody className="divide-y divide-slate-100 text-sm">
-            {filteredTickets.length > 0 ? (
-              filteredTickets.map((ticket) => {
-                return (
+            <tbody className="divide-y divide-slate-100">
+              {filteredTickets.length > 0 ? (
+                filteredTickets.map((ticket) => (
                   <tr key={ticket._id} className="hover:bg-slate-50">
-                    <td className="p-4 text-slate-500">{ticket._id}</td>
+                    <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
+                      {ticket._id}
+                    </td>
 
-                    {/* Link to ticket detail page */}
-                    <td className="p-4 ">
+                    <td className="whitespace-nowrap px-6 py-4 text-sm font-medium">
                       <Link
                         to={`/tickets/${ticket._id}`}
-                        className="font-medium text-blue-600 hover:underline"
+                        className="text-blue-600 hover:text-blue-700 hover:underline"
                       >
                         {ticket.subject}
                       </Link>
                     </td>
 
-                    <td className="p-4 text-slate-600 capitalize">
+                    <td className="whitespace-nowrap px-6 py-4 text-sm capitalize text-slate-600">
                       {ticket.category}
                     </td>
 
-                    {/* Show status with a different color */}
-                    <td className="p-4">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-medium ${
-                          ticket.status === "closed"
-                            ? "bg-slate-100 text-slate-700"
-                            : ticket.status === "resolved"
-                              ? "bg-green-100 text-green-700"
-                              : ticket.status === "in-progress"
-                                ? "bg-orange-100 text-orange-700"
-                                : "bg-blue-100 text-blue-700"
+                        className={`inline-flex min-w-24 items-center justify-center rounded-full px-3 py-1 text-xs font-medium capitalize ${
+                          statusStyles[ticket.status] ||
+                          "bg-slate-200 text-slate-800"
                         }`}
                       >
-                        {ticket.status
-                          .split("-")
-                          .map(
-                            (word) =>
-                              word.charAt(0).toUpperCase() + word.slice(1),
-                          )
-                          .join(" ")}
+                        {ticket.status.replace("-", " ")}
                       </span>
                     </td>
 
-                    {/* Show priority with a different color */}
-                    <td className="p-4">
+                    <td className="whitespace-nowrap px-6 py-4">
                       <span
-                        className={`px-3 py-1 rounded-full text-xs font-medium capitalize ${
-                          ticket.priority === "urgent"
-                            ? "bg-purple-100 text-purple-700"
-                            : ticket.priority === "high"
-                              ? "bg-red-100 text-red-700"
-                              : ticket.priority === "medium"
-                                ? "bg-yellow-100 text-yellow-700"
-                                : "bg-green-100 text-green-700"
+                        className={`inline-flex min-w-24 items-center justify-center rounded-full px-3 py-1 text-xs font-medium capitalize ${
+                          priorityStyles[ticket.priority] ||
+                          "bg-slate-200 text-slate-800"
                         }`}
                       >
                         {ticket.priority}
                       </span>
                     </td>
 
-                    <td className="p-4 text-slate-500">
-                      {new Date(ticket.createdAt).toLocaleDateString("en-US", {
-                        month: "short",
+                    <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
+                      {new Date(ticket.createdAt).toLocaleDateString("en-IN", {
                         day: "2-digit",
+                        month: "short",
                         year: "numeric",
                       })}
                     </td>
                   </tr>
-                );
-              })
-            ) : (
-              <tr>
-                <td colSpan="6" className="p-10 text-center text-slate-500">
-                  No tickets found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                ))
+              ) : (
+                <tr>
+                  <td
+                    colSpan="6"
+                    className="px-6 py-8 text-center text-sm text-slate-500"
+                  >
+                    No tickets found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      {/* Pagination controls */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-6">
+      {/* Pagination */}
+      <div className="mt-6 flex flex-col items-center justify-between gap-4 sm:flex-row">
         <p className="text-sm text-slate-500">
           Page {currentPage} of {totalPages}
         </p>
@@ -267,19 +269,19 @@ function Tickets() {
           <button
             onClick={handlePrevious}
             disabled={currentPage === 1}
-            className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Previous
           </button>
 
-          <span className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium">
+          <span className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white">
             {currentPage}
           </span>
 
           <button
             onClick={handleNext}
             disabled={currentPage === totalPages}
-            className="px-4 py-2 border border-slate-200 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Next
           </button>

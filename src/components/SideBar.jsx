@@ -20,7 +20,7 @@ function SideBar() {
         <ul className="flex flex-col gap-4 list-none">
           <li>
             <NavLink
-              to="/"
+              to="/dashboard"
               className={({ isActive }) =>
                 `block text-sm font-medium p-3 rounded-lg ${
                   isActive
