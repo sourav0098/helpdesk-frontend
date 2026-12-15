@@ -56,6 +56,22 @@ export const getTicketById = async (token, id) => {
   return { response, data };
 };
 
+// Create a new ticket
+export const createTicket = async (token, ticketData) => {
+  const response = await fetch(`${import.meta.env.VITE_API_URL}/tickets`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(ticketData),
+  });
+
+  const data = await response.json();
+
+  return { response, data };
+};
+
 // Update an existing ticket
 export const updateTicket = async (token, id, updatedTicket) => {
   const response = await fetch(
@@ -75,5 +91,21 @@ export const updateTicket = async (token, id, updatedTicket) => {
   // Read the backend response
   const data = await response.json();
 
+  return { response, data };
+};
+
+// Delete an existing ticket (Admin only)
+export const deleteTicket = async (token, id) => {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_URL}/tickets/${id}`,
+    {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    },
+  );
+
+  const data = await response.json();
   return { response, data };
 };

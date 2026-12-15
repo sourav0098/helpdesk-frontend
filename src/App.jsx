@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router";
+import { Toaster } from "sonner";
 
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -13,22 +14,37 @@ import TicketDetails from "./pages/TicketDetails";
 
 function App() {
   return (
-    <Routes>
-      <Route element={<ProtectedRoute />}>
-        {/* Dashboard layout */}
-        <Route element={<DashboardLayout />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/tickets" element={<Tickets />} />
-          <Route path="/tickets/:id" element={<TicketDetails/>} />
-          <Route path="/create-ticket" element={<CreateTicket />} />
-          <Route path="/profile" element={<Profile />} />
+    <>
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: "#dcfce7",
+            color: "#166534",
+            border: "1px solid #e2e8f0",
+            borderRadius: "10px",
+            padding: "14px",
+          },
+          className: "my-toast",
+        }}
+      />
+      <Routes>
+        <Route element={<ProtectedRoute />}>
+          {/* Dashboard layout */}
+          <Route element={<DashboardLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/tickets" element={<Tickets />} />
+            <Route path="/tickets/:id" element={<TicketDetails />} />
+            <Route path="/create-ticket" element={<CreateTicket />} />
+            <Route path="/profile" element={<Profile />} />
+          </Route>
         </Route>
-      </Route>
 
-      {/* Authentication pages */}
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-    </Routes>
+        {/* Authentication pages */}
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+      </Routes>
+    </>
   );
 }
 
