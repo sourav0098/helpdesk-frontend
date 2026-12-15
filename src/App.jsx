@@ -11,6 +11,7 @@ import Profile from "./pages/Profile";
 import DashboardLayout from "./components/DashboardLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import TicketDetails from "./pages/TicketDetails";
+import Agents from "./pages/Agents";
 
 function App() {
   return (
@@ -33,6 +34,7 @@ function App() {
           {/* Dashboard layout */}
           <Route element={<DashboardLayout />}>
             <Route path="/" element={<Home />} />
+            <Route path="/agents" element={<Agents />} />
             <Route path="/tickets" element={<Tickets />} />
             <Route path="/tickets/:id" element={<TicketDetails />} />
             <Route path="/create-ticket" element={<CreateTicket />} />

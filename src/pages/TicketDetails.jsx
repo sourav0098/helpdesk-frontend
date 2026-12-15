@@ -1,22 +1,26 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router";
-import { deleteTicket, getTicketById } from "../services/ticketService";
+import { useNavigate, useParams } from "react-router";
 import { useAuth } from "../context/AuthContext";
+import { toast } from "sonner";
+import { deleteTicket, getTicketById } from "../services/ticketService";
+import TicketInfo from "../components/TicketInfo";
 import EditTicketModal from "../components/EditTicketModal";
 import ConfirmDeleteModal from "../components/ConfirmDeleteModal";
-import { toast } from "sonner";
-import { useNavigate } from "react-router";
+import CommentsSection from "../components/CommentsSection";
 
 function TicketDetails() {
   const navigate = useNavigate();
 
+  // Get the ticket ID from the URL and authentication data from context
   const { id } = useParams();
   const { token, user } = useAuth();
 
+  // Store ticket data and track loading, errors and modal visibility
   const [ticket, setTicket] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState("");
+
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
@@ -57,6 +61,7 @@ function TicketDetails() {
     toast.success("Ticket updated successfully!");
   };
 
+  // Delete the current ticket and return to the tickets page
   const handleDelete = async () => {
     try {
       setIsDeleting(true);
@@ -118,7 +123,7 @@ function TicketDetails() {
             </p>
           </div>
 
-          {/* All three roles have acess to edit btn */}
+          {/* All authenticated roles can access the edit option */}
           <div className="mt-2 flex justify-start">
             <button
               onClick={() => setIsModalOpen(true)}
@@ -126,6 +131,7 @@ function TicketDetails() {
             >
               Edit Ticket
             </button>
+
             {/* Only admins can delete tickets */}
             {user?.role === "admin" && (
               <button
@@ -153,60 +159,14 @@ function TicketDetails() {
           </p>
         </div>
 
-        {/* Right side: additional ticket information */}
-        <div className="w-full rounded-xl border border-slate-200 bg-white p-6 lg:w-80">
-          <h2 className="mb-5 text-lg font-semibold text-slate-800">
-            Ticket Information
-          </h2>
-
-          <div className="space-y-5">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-500">Priority</span>
-              <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold capitalize text-red-700">
-                {ticket.priority}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-500">Category</span>
-              <span className="text-sm font-medium capitalize text-slate-800">
-                {ticket.category}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-500">Created By</span>
-              <span className="text-sm font-medium capitalize text-slate-800">
-                {ticket.customer?.fname} {ticket.customer?.lname}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-500">Assigned To</span>
-              <span className="text-sm font-medium capitalize text-slate-800">
-                {ticket.assignedTo
-                  ? `${ticket.assignedTo.fname} ${ticket.assignedTo.lname}`
-                  : "No Agent"}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-500">Last Updated</span>
-              <span className="text-sm font-medium text-slate-800">
-                {new Date(ticket.updatedAt).toLocaleString("en-US", {
-                  month: "short",
-                  day: "2-digit",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
-              </span>
-            </div>
-          </div>
-        </div>
+        {/* Right side: ticket information and assignment */}
+        <TicketInfo ticket={ticket} user={user} />
       </div>
 
-      {/* Reusable edit modal */}
+      {/* Comments Section */}
+      <CommentsSection ticketId={id} />
+
+      {/* Edit ticket modal */}
       <EditTicketModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -214,6 +174,8 @@ function TicketDetails() {
         user={user}
         onSave={handleTicketSave}
       />
+
+      {/* Confirm deletion before removing the ticket */}
       <ConfirmDeleteModal
         isOpen={isDeleteModalOpen}
         onClose={() => setIsDeleteModalOpen(false)}

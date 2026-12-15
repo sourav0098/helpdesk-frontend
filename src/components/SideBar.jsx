@@ -32,6 +32,20 @@ function SideBar() {
               Dashboard
             </NavLink>
           </li>
+          <li>
+            <NavLink
+              to="/agents"
+              className={({ isActive }) =>
+                `block text-sm font-medium p-3 rounded-lg ${
+                  isActive
+                    ? "text-white bg-slate-800"
+                    : "text-slate-300 hover:text-white hover:bg-slate-800"
+                }`
+              }
+            >
+              Agents
+            </NavLink>
+          </li>
 
           <li>
             <NavLink

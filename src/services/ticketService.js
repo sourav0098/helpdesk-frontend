@@ -109,3 +109,34 @@ export const deleteTicket = async (token, id) => {
   const data = await response.json();
   return { response, data };
 };
+
+// Get all agents
+export const getAgents = async (token) => {
+  const response = await fetch(`${import.meta.env.VITE_API_URL}/auth/agents`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+  return { response, data };
+};
+
+// Assign a ticket to an agent (Admin only)
+export const assignTicket = async (token, id, agentId) => {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_URL}/tickets/${id}/assign`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ agentId }),
+    },
+  );
+
+  const data = await response.json();
+  return { response, data };
+};

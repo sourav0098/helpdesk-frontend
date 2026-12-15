@@ -3,7 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { registerUser } from "../services/authService";
 
-// Define validation rules for registration form
+// Schema to validate register form
 const registerSchema = z
   .object({
     // First name is required

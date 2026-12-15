@@ -5,11 +5,9 @@ import { loginUser } from "../services/authService";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router";
 
+// Schema to validate login form input
 const loginSchema = z.object({
-  // Email must have a valid format
   email: z.email("Please enter a valid email"),
-
-  // Password cannot be empty
   password: z.string().min(1, "Password is required"),
 });
 

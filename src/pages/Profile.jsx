@@ -51,8 +51,6 @@ function Profile() {
 
     // Clear previous validation errors
     setErrors({});
-
-    console.log(formData);
   };
 
   // Handle cancel btn

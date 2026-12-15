@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { z } from "zod";
-import { useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import { createTicket } from "../services/ticketService";
 import { toast } from "sonner";
 
+// Schema to validate input fields
 const createTicketSchema = z.object({
   subject: z.string().trim().min(1, "Subject is required"),
   category: z.enum(["technical", "billing", "account", "other"], {
@@ -17,12 +17,16 @@ const createTicketSchema = z.object({
 });
 
 function CreateTicket() {
-  const navigate = useNavigate();
   const { token } = useAuth();
+
+  // Store validation errors for individual form fields
   const [errors, setErrors] = useState({});
 
+  // Track form submission and any errors returned by the API
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState("");
+
+  // useState to track the form data
   const [formData, setFormData] = useState({
     subject: "",
     category: "",
@@ -30,6 +34,7 @@ function CreateTicket() {
     description: "",
   });
 
+  // Update the corresponding field whenever the user enters a value
   const handleChange = (e) => {
     setFormData({
       ...formData,
@@ -40,6 +45,7 @@ function CreateTicket() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Validate form data before making the API request
     const result = createTicketSchema.safeParse(formData);
 
     if (!result.success) {
@@ -52,6 +58,7 @@ function CreateTicket() {
       setApiError("");
       setErrors({});
 
+      // Send the validated ticket data to the backend
       const { response, data } = await createTicket(token, result.data);
 
       if (!response.ok) {
@@ -59,6 +66,8 @@ function CreateTicket() {
       }
 
       toast.success("Ticket created successfully!");
+
+      // Reset the form after successful ticket creation
       setFormData({ subject: "", category: "", priority: "", description: "" });
     } catch (error) {
       setApiError(error.message);
@@ -74,7 +83,9 @@ function CreateTicket() {
       <p className="text-slate-500 mt-2">Submit a new support request.</p>
 
       <div className="bg-white p-6 rounded-xl shadow-sm mt-8 max-w-2xl">
+        {/* Any backend error */}
         {apiError && <p className="mb-4 text-sm text-red-600">{apiError}</p>}
+        
         <form onSubmit={handleSubmit}>
           {/* Ticket Subject */}
           <div className="mb-5">
@@ -162,7 +173,7 @@ function CreateTicket() {
             )}
           </div>
 
-          {/* Submit */}
+          {/* Submit Button */}
           <div className="flex justify-end">
             <button
               type="submit"
