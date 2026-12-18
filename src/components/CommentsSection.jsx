@@ -81,12 +81,16 @@ function CommentsSection({ ticketId }) {
   }, [token, ticketId]);
 
   return (
-    <div className="mt-8 rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+    <div className="mt-6 min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
       {/* Conversation header */}
       <div className="mb-5">
-        <h2 className="text-lg font-semibold text-slate-800">Conversation</h2>
+        <h2 className="text-lg font-semibold text-slate-800">
+          Conversation
+        </h2>
 
-        <p className="text-sm text-slate-500">{comments.length} messages</p>
+        <p className="text-sm text-slate-500">
+          {comments.length} messages
+        </p>
       </div>
 
       {/* Loading state */}
@@ -96,13 +100,13 @@ function CommentsSection({ ticketId }) {
 
       {/* Error state */}
       {!isLoading && error && (
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-red-600">{error}</p>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-red-600 break-words">{error}</p>
 
           <button
             type="button"
             onClick={fetchComments}
-            className="text-sm font-medium text-blue-600 hover:text-blue-700"
+            className="self-start text-sm font-medium text-blue-600 hover:text-blue-700"
           >
             Retry
           </button>
@@ -124,7 +128,9 @@ function CommentsSection({ ticketId }) {
               return (
                 <div
                   key={comment._id}
-                  className={`flex gap-3 ${isOwn ? "flex-row-reverse" : ""}`}
+                  className={`flex min-w-0 gap-2 sm:gap-3 ${
+                    isOwn ? "flex-row-reverse" : ""
+                  }`}
                 >
                   {/* Avatar */}
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-slate-600">
@@ -133,11 +139,16 @@ function CommentsSection({ ticketId }) {
 
                   {/* Message */}
                   <div
-                    className={`flex max-w-[75%] flex-col gap-1 ${
+                    className={`flex min-w-0 max-w-[85%] flex-col gap-1 sm:max-w-[75%] ${
                       isOwn ? "items-end" : ""
                     }`}
                   >
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                    {/* Author and date */}
+                    <div
+                      className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ${
+                        isOwn ? "justify-end" : ""
+                      }`}
+                    >
                       <span className="font-semibold text-slate-700 capitalize">
                         {comment.author?.fname} {comment.author?.lname}
                       </span>
@@ -159,7 +170,7 @@ function CommentsSection({ ticketId }) {
 
                     {/* Message bubble */}
                     <div
-                      className={`rounded-xl px-4 py-3 text-sm ${
+                      className={`max-w-full rounded-xl px-3 py-3 text-sm break-words whitespace-pre-wrap sm:px-4 ${
                         isOwn
                           ? "bg-blue-600 text-white"
                           : "bg-slate-100 text-slate-700"
@@ -184,20 +195,20 @@ function CommentsSection({ ticketId }) {
           Write a reply
         </label>
 
-        <div className="flex items-end gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <textarea
             rows="2"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Type your message..."
             disabled={isSending}
-            className="w-full resize-none rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+            className="w-full min-w-0 resize-none rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
           />
 
           <button
             type="submit"
             disabled={isSending || isLoading || !message.trim()}
-            className="flex cursor-pointer items-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="w-full shrink-0 cursor-pointer rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             {isSending ? "Sending..." : "Send"}
           </button>

@@ -36,3 +36,23 @@ export const createAgent = async (token, agentData) => {
 
   return { response, data };
 };
+
+
+// Update a user's profile
+export const updateUser = async (token, userId, userData) => {
+  const response = await fetch(
+    `${import.meta.env.VITE_API_URL}/auth/users/${userId}`,
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(userData),
+    },
+  );
+
+  const data = await response.json();
+
+  return { response, data };
+};

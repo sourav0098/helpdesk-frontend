@@ -20,14 +20,10 @@ const createTicketSchema = z.object({
 function CreateTicket() {
   const { token } = useAuth();
 
-  // Store validation errors for individual form fields
   const [errors, setErrors] = useState({});
-
-  // Track form submission and any errors returned by the API
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState("");
 
-  // Store form data
   const [formData, setFormData] = useState({
     subject: "",
     category: "",
@@ -96,14 +92,16 @@ function CreateTicket() {
     "w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50";
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-slate-800">Create Ticket</h1>
+    <div className="w-full min-w-0">
+      <h1 className="text-xl font-bold text-slate-800 sm:text-2xl">
+        Create Ticket
+      </h1>
 
       <p className="mt-2 text-sm text-slate-500">
         Submit a new support request.
       </p>
 
-      <div className="mt-8 max-w-2xl rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+      <div className="mt-6 w-full max-w-2xl rounded-xl border border-slate-100 bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
         {/* Backend Error */}
         {apiError && (
           <p className="mb-5 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
@@ -217,7 +215,7 @@ function CreateTicket() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="cursor-pointer rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full cursor-pointer rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:py-2.5"
             >
               {isSubmitting ? "Submitting..." : "Submit Ticket"}
             </button>

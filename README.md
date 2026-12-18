@@ -1,6 +1,6 @@
 # HelpDesk – Frontend
 
-A web-based ticket management application built with React. The frontend provides an interface for users to create, manage, and track support tickets.
+A web-based ticket management application built with React. It allows users to create, manage, and track support tickets.
 
 ## Tech Stack
 
@@ -8,24 +8,27 @@ A web-based ticket management application built with React. The frontend provide
 - JavaScript (ES6+)
 - React Router
 - Context API
-- Tailwind CSS
+- Tailwind CSS v4
 - Zod
 - Fetch API
+- Vite
 
 ## Features
 
 - User registration and login
-- Authentication using JWT
+- JWT authentication
 - Protected routes
-- Dashboard layout with sidebar navigation
-- Ticket listing and management
-- Create support tickets
+- Role-based access
+- Dashboard with ticket statistics
+- Create, view, edit, and delete tickets
 - Search and filter tickets
-- Filter by ticket status and priority
 - Server-side pagination
-- User profile page
+- Ticket assignment to agents
+- Ticket comments
+- Agent management
+- User profile management
 - Form validation using Zod
-- Responsive interface
+- Responsive design
 
 ## Project Structure
 
@@ -56,10 +59,10 @@ frontend/
 git clone <your-repository-url>
 ```
 
-### 2. Navigate to the project
+### 2. Navigate to the frontend folder
 
 ```bash
-cd helpdesk-frontend
+cd frontend
 ```
 
 ### 3. Install dependencies
@@ -70,13 +73,11 @@ npm install
 
 ### 4. Configure environment variables
 
-Create a `.env` file in the project root:
+Create a `.env` file:
 
 ```env
 VITE_API_URL=http://localhost:3000/api
 ```
-
-Update the API URL if your backend runs on a different address.
 
 ### 5. Start the development server
 
@@ -84,17 +85,7 @@ Update the API URL if your backend runs on a different address.
 npm run dev
 ```
 
-Open the local URL provided by Vite in your browser.
-
 ## Backend
 
-This frontend communicates with a Node.js and Express backend using REST APIs.
-
-## Future Improvements
-
-- Ticket details page
-- Ticket status updates from the interface
-- Improved dashboard analytics
-- Enhanced authentication and session handling
-- Deployment
+Built with Node.js, Express.js, MongoDB, and Mongoose.
 

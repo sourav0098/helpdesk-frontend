@@ -2,6 +2,8 @@
 import { useAuth } from "../context/AuthContext";
 import { useState } from "react";
 import { z } from "zod";
+import { toast } from "sonner";
+import { updateUser } from "../services/userService";
 
 // Validate profile form fields
 const profileSchema = z.object({
@@ -11,21 +13,18 @@ const profileSchema = z.object({
 });
 
 function Profile() {
-  // Get logged-in user information from AuthContext
-  const { user } = useAuth();
+  const { user, token, setUser } = useAuth();
 
-  // Store validation errors for each field
   const [errors, setErrors] = useState({});
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [apiError, setApiError] = useState("");
 
-  // Store profile form values
   const [formData, setFormData] = useState({
     fname: user.fname,
     lname: user.lname,
     email: user.email,
   });
-
-  // Track whether the user is editing their profile
-  const [isEditing, setIsEditing] = useState(false);
 
   // Update form data whenever an input changes
   const handleChange = (e) => {
@@ -36,16 +35,21 @@ function Profile() {
       [name]: value,
     });
 
-    // Clear the error for the field being edited
     setErrors({
       ...errors,
       [name]: undefined,
     });
+
+    // Clear API error when the user edits a field
+    setApiError("");
   };
 
   // Handle profile form submission
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Clear previous API error
+    setApiError("");
 
     const result = profileSchema.safeParse(formData);
 
@@ -55,6 +59,39 @@ function Profile() {
     }
 
     setErrors({});
+    setIsSaving(true);
+
+    try {
+      // Send updated profile data to backend
+      const { response, data } = await updateUser(token, user.id, result.data);
+
+      if (!response.ok) {
+        setApiError(data.message || "Failed to update profile");
+        return;
+      }
+
+      // Update AuthContext and preserve the frontend user ID
+      const updatedUser = {
+        ...data.user,
+        id: data.user._id,
+      };
+
+      setUser(updatedUser);
+
+      // Update form with saved information
+      setFormData({
+        fname: updatedUser.fname,
+        lname: updatedUser.lname,
+        email: updatedUser.email,
+      });
+
+      setIsEditing(false);
+      toast.success("Profile updated successfully");
+    } catch (err) {
+      setApiError("Something went wrong. Please try again.");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Handle cancel button
@@ -66,12 +103,18 @@ function Profile() {
     });
 
     setErrors({});
+    setApiError("");
     setIsEditing(false);
   };
 
+  const inputStyles =
+    "w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50";
+
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-slate-800">My Profile</h1>
+    <div className="w-full min-w-0">
+      <h1 className="text-xl font-bold text-slate-800 sm:text-2xl">
+        My Profile
+      </h1>
 
       <p className="mt-2 text-sm text-slate-500">
         Manage your account information.
@@ -79,22 +122,32 @@ function Profile() {
 
       <form
         onSubmit={handleSubmit}
-        className="mt-8 max-w-2xl rounded-xl border border-slate-100 bg-white p-8 shadow-sm"
+        className="mt-6 w-full max-w-2xl rounded-xl border border-slate-100 bg-white p-4 shadow-sm sm:mt-8 sm:p-8"
       >
         {/* Profile Header */}
-        <div className="mb-8 flex items-center gap-5">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-600 text-2xl font-bold text-white">
+        <div className="mb-6 flex items-center gap-4 sm:mb-8 sm:gap-5">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xl font-bold text-white sm:h-16 sm:w-16 sm:text-2xl">
             {user.fname.charAt(0).toUpperCase()}
           </div>
 
-          <div>
-            <h2 className="text-lg font-semibold text-slate-800 capitalize">
+          <div className="min-w-0">
+            <h2 className="break-words text-base font-semibold text-slate-800 capitalize sm:text-lg">
               {user.fname} {user.lname}
             </h2>
 
             <p className="text-sm text-slate-500 capitalize">{user.role}</p>
           </div>
         </div>
+
+        {/* API Error */}
+        {apiError && (
+          <div
+            role="alert"
+            className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            {apiError}
+          </div>
+        )}
 
         {/* First Name */}
         <div className="mb-5">
@@ -107,8 +160,8 @@ function Profile() {
             name="fname"
             value={formData.fname}
             onChange={handleChange}
-            disabled={!isEditing}
-            className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50"
+            disabled={!isEditing || isSaving}
+            className={inputStyles}
           />
 
           {errors.fname && (
@@ -127,8 +180,8 @@ function Profile() {
             name="lname"
             value={formData.lname}
             onChange={handleChange}
-            disabled={!isEditing}
-            className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50"
+            disabled={!isEditing || isSaving}
+            className={inputStyles}
           />
 
           {errors.lname && (
@@ -147,8 +200,8 @@ function Profile() {
             name="email"
             value={formData.email}
             onChange={handleChange}
-            disabled={!isEditing}
-            className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-50"
+            disabled={!isEditing || isSaving}
+            className={inputStyles}
           />
 
           {errors.email && (
@@ -157,15 +210,16 @@ function Profile() {
         </div>
 
         {/* Profile Actions */}
-        <div className="flex justify-end gap-3 border-slate-100 pt-5">
+        <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end">
           {!isEditing && (
             <button
               type="button"
               onClick={() => {
                 setErrors({});
+                setApiError("");
                 setIsEditing(true);
               }}
-              className="cursor-pointer rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+              className="w-full cursor-pointer rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-700 sm:w-auto sm:py-2.5"
             >
               Edit Profile
             </button>
@@ -176,16 +230,18 @@ function Profile() {
               <button
                 type="button"
                 onClick={handleCancel}
-                className="cursor-pointer rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                disabled={isSaving}
+                className="w-full cursor-pointer rounded-lg border border-slate-200 px-5 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50 sm:w-auto sm:py-2.5"
               >
                 Cancel
               </button>
 
               <button
                 type="submit"
-                className="cursor-pointer rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+                disabled={isSaving}
+                className="w-full cursor-pointer rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:py-2.5"
               >
-                Save Changes
+                {isSaving ? "Saving..." : "Save Changes"}
               </button>
             </>
           )}

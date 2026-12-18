@@ -74,18 +74,18 @@ function TicketInfo({ ticket, user }) {
   };
 
   return (
-    <div className="w-full rounded-xl border border-slate-100 bg-white p-6 shadow-sm lg:w-80">
-      <h2 className="mb-6 text-lg font-semibold text-slate-800">
+    <div className="w-full min-w-0 rounded-xl border border-slate-100 bg-white p-4 shadow-sm sm:p-6 lg:w-80 lg:shrink-0">
+      <h2 className="mb-5 text-lg font-semibold text-slate-800 sm:mb-6">
         Ticket Information
       </h2>
 
       <div className="space-y-5">
         {/* Priority */}
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm text-slate-500">Priority</span>
+          <span className="shrink-0 text-sm text-slate-500">Priority</span>
 
           <span
-            className={`min-w-18 text-center rounded-full px-3 py-1 text-xs font-medium capitalize ${
+            className={`min-w-18 rounded-full px-3 py-1 text-center text-xs font-medium capitalize ${
               priorityStyles[ticket.priority] || "bg-slate-200 text-slate-800"
             }`}
           >
@@ -95,27 +95,27 @@ function TicketInfo({ ticket, user }) {
 
         {/* Category */}
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm text-slate-500">Category</span>
+          <span className="shrink-0 text-sm text-slate-500">Category</span>
 
-          <span className="text-sm font-medium capitalize text-slate-800">
+          <span className="text-right text-sm font-medium capitalize text-slate-800 break-words">
             {ticket.category}
           </span>
         </div>
 
         {/* Created By */}
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm text-slate-500">Created By</span>
+          <span className="shrink-0 text-sm text-slate-500">Created By</span>
 
-          <span className="text-right text-sm font-medium text-slate-800">
+          <span className="min-w-0 text-right text-sm font-medium text-slate-800 break-words">
             {ticket.customer?.fname} {ticket.customer?.lname}
           </span>
         </div>
 
         {/* Assigned To */}
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm text-slate-500">Assigned To</span>
+          <span className="shrink-0 text-sm text-slate-500">Assigned To</span>
 
-          <span className="text-right text-sm font-medium text-slate-800">
+          <span className="min-w-0 text-right text-sm font-medium text-slate-800 break-words">
             {assignedAgent
               ? `${assignedAgent.fname} ${assignedAgent.lname}`
               : "No Agent"}
@@ -130,7 +130,7 @@ function TicketInfo({ ticket, user }) {
             </label>
 
             <select
-              className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"
+              className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500"
               value={selectedAgent}
               onChange={(e) => setSelectedAgent(e.target.value)}
               disabled={isLoadingAgents || isAssigning}
@@ -163,10 +163,12 @@ function TicketInfo({ ticket, user }) {
         )}
 
         {/* Last Updated */}
-        <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-5">
-          <span className="text-sm text-slate-500">Last Updated</span>
+        <div className="flex items-start justify-between gap-3 border-t border-slate-100 pt-5">
+          <span className="shrink-0 text-sm text-slate-500">
+            Last Updated
+          </span>
 
-          <span className="text-right text-sm font-medium text-slate-800">
+          <span className="min-w-0 text-right text-sm font-medium text-slate-800">
             {new Date(ticket.updatedAt).toLocaleString("en-IN", {
               month: "short",
               day: "2-digit",

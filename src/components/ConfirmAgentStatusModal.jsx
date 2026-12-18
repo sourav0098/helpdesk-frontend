@@ -1,3 +1,4 @@
+
 import Modal from "./Modal";
 
 function ConfirmAgentStatusModal({
@@ -13,23 +14,29 @@ function ConfirmAgentStatusModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
-      <div className="text-center">
-        <h2 className="text-xl font-bold text-slate-800">{action} Agent?</h2>
+      <div className="w-full min-w-0 text-center">
+        <h2 className="text-xl font-bold text-slate-800">
+          {action} Agent?
+        </h2>
 
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm leading-relaxed text-slate-500 break-words">
           Are you sure you want to {action.toLowerCase()}{" "}
-          <strong>{agentName}</strong>?
+          <strong className="text-slate-700">{agentName}</strong>?
         </p>
+
         {statusError && (
-          <p className="mt-3 text-sm text-red-600">{statusError}</p>
+          <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-600 break-words">
+            {statusError}
+          </p>
         )}
 
-        <div className="mt-6 flex justify-center gap-3">
+        {/* Actions */}
+        <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-center sm:gap-3">
           <button
             type="button"
             onClick={onClose}
             disabled={isUpdating}
-            className="cursor-pointer rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+            className="w-full cursor-pointer rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
           >
             Cancel
           </button>
@@ -38,7 +45,7 @@ function ConfirmAgentStatusModal({
             type="button"
             onClick={onConfirm}
             disabled={isUpdating}
-            className={`cursor-pointer rounded-md px-4 py-2 text-sm font-medium text-white ${
+            className={`w-full cursor-pointer rounded-lg px-4 py-2.5 text-sm font-medium text-white transition disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${
               isActive
                 ? "bg-red-600 hover:bg-red-700"
                 : "bg-green-600 hover:bg-green-700"

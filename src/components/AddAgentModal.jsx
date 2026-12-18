@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { z } from "zod";
 import { useAuth } from "../context/AuthContext";
@@ -42,7 +43,7 @@ function AddAgentModal({ isOpen, onClose, onAgentCreated }) {
   }
 
   const inputStyles =
-    "w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+    "w-full min-w-0 rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 sm:px-4 sm:py-3";
 
   // Update the input value when the user types
   const handleChange = (e) => {
@@ -96,14 +97,15 @@ function AddAgentModal({ isOpen, onClose, onAgentCreated }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-      <div className="w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-3 sm:p-6">
+      <div className="my-auto max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6">
         {/* Modal Header */}
-        <div className="mb-6 flex items-center justify-between">
-          <div>
+        <div className="mb-5 flex items-start justify-between gap-3 sm:mb-6">
+          <div className="min-w-0">
             <h2 className="text-xl font-semibold text-slate-800">
               Add New Agent
             </h2>
+
             <p className="mt-1 text-sm text-slate-500">
               Create an account for a new support agent.
             </p>
@@ -112,25 +114,30 @@ function AddAgentModal({ isOpen, onClose, onAgentCreated }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-2 py-1 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            disabled={isSubmitting}
+            aria-label="Close modal"
+            className="shrink-0 cursor-pointer rounded-lg px-2 py-1 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             &times;
           </button>
         </div>
 
         {apiError && (
-          <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
+          <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 break-words">
             {apiError}
           </p>
         )}
+
         {/* Agent Form */}
         <form onSubmit={handleSubmit}>
           <div className="space-y-4">
-            <div className="flex gap-4">
-              <div className="flex-1">
+            {/* First and Last Name */}
+            <div className="flex flex-col gap-4 sm:flex-row">
+              <div className="min-w-0 flex-1">
                 <label className="mb-2 block text-sm font-medium text-slate-700">
                   First Name
                 </label>
+
                 <input
                   type="text"
                   name="fname"
@@ -139,15 +146,19 @@ function AddAgentModal({ isOpen, onClose, onAgentCreated }) {
                   placeholder="Enter first name"
                   className={inputStyles}
                 />
+
                 {errors.fname && (
-                  <p className="mt-1 text-xs text-red-600">{errors.fname[0]}</p>
+                  <p className="mt-1 text-xs text-red-600">
+                    {errors.fname[0]}
+                  </p>
                 )}
               </div>
 
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <label className="mb-2 block text-sm font-medium text-slate-700">
                   Last Name
                 </label>
+
                 <input
                   type="text"
                   name="lname"
@@ -156,16 +167,21 @@ function AddAgentModal({ isOpen, onClose, onAgentCreated }) {
                   placeholder="Enter last name"
                   className={inputStyles}
                 />
+
                 {errors.lname && (
-                  <p className="mt-1 text-xs text-red-600">{errors.lname[0]}</p>
+                  <p className="mt-1 text-xs text-red-600">
+                    {errors.lname[0]}
+                  </p>
                 )}
               </div>
             </div>
 
+            {/* Email */}
             <div>
               <label className="mb-2 block text-sm font-medium text-slate-700">
                 Email Address
               </label>
+
               <input
                 type="email"
                 name="email"
@@ -174,15 +190,20 @@ function AddAgentModal({ isOpen, onClose, onAgentCreated }) {
                 placeholder="Enter email address"
                 className={inputStyles}
               />
+
               {errors.email && (
-                <p className="mt-1 text-xs text-red-600">{errors.email[0]}</p>
+                <p className="mt-1 text-xs text-red-600">
+                  {errors.email[0]}
+                </p>
               )}
             </div>
 
+            {/* Password */}
             <div>
               <label className="mb-2 block text-sm font-medium text-slate-700">
                 Password
               </label>
+
               <input
                 type="password"
                 name="password"
@@ -191,6 +212,7 @@ function AddAgentModal({ isOpen, onClose, onAgentCreated }) {
                 placeholder="Create a password"
                 className={inputStyles}
               />
+
               {errors.password && (
                 <p className="mt-1 text-xs text-red-600">
                   {errors.password[0]}
@@ -200,18 +222,20 @@ function AddAgentModal({ isOpen, onClose, onAgentCreated }) {
           </div>
 
           {/* Modal Actions */}
-          <div className="mt-8 flex justify-end gap-3">
+          <div className="mt-6 flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:mt-8 sm:flex-row sm:justify-end sm:gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="cursor-pointer rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
+              disabled={isSubmitting}
+              className="w-full cursor-pointer rounded-lg border border-slate-200 px-5 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               Cancel
             </button>
+
             <button
               type="submit"
               disabled={isSubmitting}
-              className="cursor-pointer rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full cursor-pointer rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               {isSubmitting ? "Creating..." : "Create Agent"}
             </button>

@@ -1,3 +1,4 @@
+
 import { Link } from "react-router";
 import { useEffect, useState } from "react";
 import { getTickets } from "../services/ticketService";
@@ -5,7 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { TICKET_CONFIG } from "../config/ticketConfig";
 
 function Tickets() {
-  const { token,user } = useAuth();
+  const { token, user } = useAuth();
 
   const [tickets, setTickets] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -21,7 +22,6 @@ function Tickets() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalTickets, setTotalTickets] = useState(0);
 
-  // Limit of tickets on each page
   const limit = TICKET_CONFIG.ITEMS_PER_PAGE;
 
   const statusStyles = {
@@ -81,7 +81,7 @@ function Tickets() {
     setCurrentPage(1);
   };
 
-  // Search within the tickets currently loaded from the backend based on subject, category and ticket id
+  // Search within the tickets currently loaded from the backend
   const filteredTickets = tickets.filter((ticket) => {
     const searchText = search.toLowerCase();
 
@@ -105,38 +105,36 @@ function Tickets() {
     }
   };
 
-  // Loading state
   if (isLoading) {
     return <p className="text-slate-500">Loading tickets...</p>;
   }
 
-  // Error state
   if (error) {
     return <p className="text-red-600">{error}</p>;
   }
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       {/* Page Heading */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800">All Tickets</h1>
+          <h1 className="text-xl font-bold text-slate-800 sm:text-2xl">
+            All Tickets
+          </h1>
+
           <p className="mt-2 text-sm text-slate-500">
             Manage and track all your support tickets.
           </p>
+
           <p className="mt-3 text-sm text-slate-500">
-            Showing {filteredTickets.length}
-            <span className="font-normal text-slate-500">
-              {" "}
-              tickets out of {totalTickets} tickets
-            </span>
+            Showing {filteredTickets.length} tickets out of {totalTickets} tickets
           </p>
         </div>
+
         {["admin", "customer"].includes(user?.role) && (
-          // Create Ticket button
           <Link
             to="/create-ticket"
-            className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white hover:bg-blue-700"
+            className="self-start rounded-lg bg-blue-600 px-5 py-3 text-center text-sm font-medium text-white hover:bg-blue-700"
           >
             Create Ticket
           </Link>
@@ -144,20 +142,20 @@ function Tickets() {
       </div>
 
       {/* Search and Filters */}
-      <div className="mt-8 rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
-        <div className="flex flex-col gap-4 md:flex-row">
+      <div className="mt-6 rounded-xl border border-slate-100 bg-white p-4 shadow-sm sm:mt-8 sm:p-6">
+        <div className="flex flex-col gap-3 md:flex-row">
           <input
             type="text"
             placeholder="Search tickets..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="flex-1 rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className="w-full min-w-0 flex-1 rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
           />
 
           <select
             value={statusFilter}
             onChange={handleStatusChange}
-            className="rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 md:w-auto"
           >
             <option value="">All Statuses</option>
             <option value="open">Open</option>
@@ -169,7 +167,7 @@ function Tickets() {
           <select
             value={priorityFilter}
             onChange={handlePriorityChange}
-            className="rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            className="w-full rounded-lg border border-slate-200 px-4 py-3 text-sm text-slate-600 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 md:w-auto"
           >
             <option value="">All Priorities</option>
             <option value="low">Low</option>
@@ -181,17 +179,17 @@ function Tickets() {
       </div>
 
       {/* Tickets Table */}
-      <div className="mt-8 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm">
+      <div className="mt-6 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm sm:mt-8">
         <div className="overflow-x-auto">
-          <table className="w-full text-left whitespace-nowrap">
+          <table className="w-full min-w-[900px] text-left whitespace-nowrap">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
-                <th className="px-6 py-4 font-semibold">Ticket ID</th>
-                <th className="px-6 py-4 font-semibold">Subject</th>
-                <th className="px-6 py-4 font-semibold">Category</th>
-                <th className="px-6 py-4 font-semibold">Status</th>
-                <th className="px-6 py-4 font-semibold">Priority</th>
-                <th className="px-6 py-4 font-semibold">Created</th>
+                <th className="px-4 py-4 font-semibold sm:px-6">Ticket ID</th>
+                <th className="px-4 py-4 font-semibold sm:px-6">Subject</th>
+                <th className="px-4 py-4 font-semibold sm:px-6">Category</th>
+                <th className="px-4 py-4 font-semibold sm:px-6">Status</th>
+                <th className="px-4 py-4 font-semibold sm:px-6">Priority</th>
+                <th className="px-4 py-4 font-semibold sm:px-6">Created</th>
               </tr>
             </thead>
 
@@ -199,11 +197,11 @@ function Tickets() {
               {filteredTickets.length > 0 ? (
                 filteredTickets.map((ticket) => (
                   <tr key={ticket._id} className="hover:bg-slate-50">
-                    <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600 sm:px-6">
                       {ticket._id}
                     </td>
 
-                    <td className="whitespace-nowrap px-6 py-4 text-sm font-medium">
+                    <td className="whitespace-nowrap px-4 py-4 text-sm font-medium sm:px-6">
                       <Link
                         to={`/tickets/${ticket._id}`}
                         className="text-blue-600 hover:text-blue-700 hover:underline"
@@ -212,11 +210,11 @@ function Tickets() {
                       </Link>
                     </td>
 
-                    <td className="whitespace-nowrap px-6 py-4 text-sm capitalize text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-4 text-sm capitalize text-slate-600 sm:px-6">
                       {ticket.category}
                     </td>
 
-                    <td className="whitespace-nowrap px-6 py-4">
+                    <td className="whitespace-nowrap px-4 py-4 sm:px-6">
                       <span
                         className={`inline-flex min-w-24 items-center justify-center rounded-full px-3 py-1 text-xs font-medium capitalize ${
                           statusStyles[ticket.status] ||
@@ -227,7 +225,7 @@ function Tickets() {
                       </span>
                     </td>
 
-                    <td className="whitespace-nowrap px-6 py-4">
+                    <td className="whitespace-nowrap px-4 py-4 sm:px-6">
                       <span
                         className={`inline-flex min-w-24 items-center justify-center rounded-full px-3 py-1 text-xs font-medium capitalize ${
                           priorityStyles[ticket.priority] ||
@@ -238,7 +236,7 @@ function Tickets() {
                       </span>
                     </td>
 
-                    <td className="whitespace-nowrap px-6 py-4 text-sm text-slate-600">
+                    <td className="whitespace-nowrap px-4 py-4 text-sm text-slate-600 sm:px-6">
                       {new Date(ticket.createdAt).toLocaleDateString("en-IN", {
                         day: "2-digit",
                         month: "short",

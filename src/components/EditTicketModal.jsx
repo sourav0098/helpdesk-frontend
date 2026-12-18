@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import Modal from "./Modal";
 import { z } from "zod";
@@ -5,7 +6,6 @@ import { updateTicket } from "../services/ticketService";
 import { useAuth } from "../context/AuthContext";
 
 // Each role gets a schema containing only the fields it can update.
-// Zod also removes fields that aren't part of the selected schema.
 const editTicketSchema = (role) => {
   const schemas = {
     customer: z.object({
@@ -44,7 +44,6 @@ function EditTicketModal({ isOpen, onClose, ticket, user, onSave }) {
   });
 
   // Populate the form whenever the modal opens with a ticket.
-  // Also clear previous errors from an earlier editing attempt.
   useEffect(() => {
     if (isOpen && ticket) {
       setFormData({
@@ -60,7 +59,6 @@ function EditTicketModal({ isOpen, onClose, ticket, user, onSave }) {
   }, [isOpen, ticket]);
 
   // Update the field matching the input's name.
-  // The spread operator preserves the other form values.
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -79,7 +77,6 @@ function EditTicketModal({ isOpen, onClose, ticket, user, onSave }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Select the validation schema based on the user's role.
     const schema = editTicketSchema(user?.role);
 
     if (!schema) {
@@ -87,7 +84,6 @@ function EditTicketModal({ isOpen, onClose, ticket, user, onSave }) {
       return;
     }
 
-    // Validate the form and retrieve the cleaned data.
     const result = schema.safeParse(formData);
 
     if (!result.success) {
@@ -101,19 +97,16 @@ function EditTicketModal({ isOpen, onClose, ticket, user, onSave }) {
       setIsUpdating(true);
       setApiError("");
 
-      // The parsed data contains only permitted fields for this role.
-      // It also contains trimmed subject and description values.
       const { response, data } = await updateTicket(
         token,
         ticket._id,
-        result.data
+        result.data,
       );
 
       if (!response.ok) {
         throw new Error(data.message || "Failed to update ticket");
       }
 
-      // Send the updated ticket back to the details page.
       onSave(data.ticket);
       onClose();
     } catch (error) {
@@ -129,130 +122,137 @@ function EditTicketModal({ isOpen, onClose, ticket, user, onSave }) {
 
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
-      <h2 className="mb-6 text-xl font-bold">Edit Ticket</h2>
+      <div className="w-full min-w-0">
+        <h2 className="mb-5 text-xl font-bold text-slate-800 sm:mb-6">
+          Edit Ticket
+        </h2>
 
-      {apiError && (
-        <p className="mb-3 text-sm text-red-500">{apiError}</p>
-      )}
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Customers and admins can edit subject and description. */}
-        {(user.role === "customer" || user.role === "admin") && (
-          <>
-            <div>
-              <label className="mb-1 block text-sm font-medium">
-                Subject
-              </label>
-
-              <input
-                type="text"
-                name="subject"
-                value={formData.subject}
-                onChange={handleChange}
-                className="w-full rounded-md border border-gray-300 p-2"
-              />
-
-              {errors.subject && (
-                <p className="mt-1 text-sm text-red-500">
-                  {errors.subject[0]}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium">
-                Description
-              </label>
-
-              <textarea
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                rows={4}
-                className="w-full rounded-md border border-gray-300 p-2"
-              />
-
-              {errors.description && (
-                <p className="mt-1 text-sm text-red-500">
-                  {errors.description[0]}
-                </p>
-              )}
-            </div>
-          </>
+        {apiError && (
+          <p className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-600 break-words">
+            {apiError}
+          </p>
         )}
 
-        {/* Agents and admins can edit status and priority. */}
-        {(user.role === "agent" || user.role === "admin") && (
-          <>
-            <div>
-              <label className="mb-1 block text-sm font-medium">
-                Status
-              </label>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Customers and admins can edit subject and description. */}
+          {(user.role === "customer" || user.role === "admin") && (
+            <>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Subject
+                </label>
 
-              <select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-                className="w-full rounded-md border border-gray-300 p-2"
-              >
-                <option value="open">Open</option>
-                <option value="in-progress">In Progress</option>
-                <option value="resolved">Resolved</option>
-                <option value="closed">Closed</option>
-              </select>
+                <input
+                  type="text"
+                  name="subject"
+                  value={formData.subject}
+                  onChange={handleChange}
+                  className="w-full min-w-0 rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                />
 
-              {errors.status && (
-                <p className="mt-1 text-sm text-red-500">
-                  {errors.status[0]}
-                </p>
-              )}
-            </div>
+                {errors.subject && (
+                  <p className="mt-1 text-sm text-red-500">
+                    {errors.subject[0]}
+                  </p>
+                )}
+              </div>
 
-            <div>
-              <label className="mb-1 block text-sm font-medium">
-                Priority
-              </label>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Description
+                </label>
 
-              <select
-                name="priority"
-                value={formData.priority}
-                onChange={handleChange}
-                className="w-full rounded-md border border-gray-300 p-2"
-              >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="urgent">Urgent</option>
-              </select>
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={handleChange}
+                  rows={4}
+                  className="w-full min-w-0 resize-y rounded-lg border border-slate-200 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                />
 
-              {errors.priority && (
-                <p className="mt-1 text-sm text-red-500">
-                  {errors.priority[0]}
-                </p>
-              )}
-            </div>
-          </>
-        )}
+                {errors.description && (
+                  <p className="mt-1 text-sm text-red-500">
+                    {errors.description[0]}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
 
-        <div className="flex justify-end gap-3 pt-4">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isUpdating}
-            className="rounded-md border border-gray-300 px-4 py-2 cursor-pointer"
-          >
-            Cancel
-          </button>
+          {/* Agents and admins can edit status and priority. */}
+          {(user.role === "agent" || user.role === "admin") && (
+            <>
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Status
+                </label>
 
-          <button
-            type="submit"
-            disabled={isUpdating}
-            className="rounded-md bg-blue-600 px-4 py-2 cursor-pointer text-white disabled:opacity-50"
-          >
-            {isUpdating ? "Saving..." : "Save Changes"}
-          </button>
-        </div>
-      </form>
+                <select
+                  name="status"
+                  value={formData.status}
+                  onChange={handleChange}
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value="open">Open</option>
+                  <option value="in-progress">In Progress</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="closed">Closed</option>
+                </select>
+
+                {errors.status && (
+                  <p className="mt-1 text-sm text-red-500">
+                    {errors.status[0]}
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-slate-700">
+                  Priority
+                </label>
+
+                <select
+                  name="priority"
+                  value={formData.priority}
+                  onChange={handleChange}
+                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                  <option value="high">High</option>
+                  <option value="urgent">Urgent</option>
+                </select>
+
+                {errors.priority && (
+                  <p className="mt-1 text-sm text-red-500">
+                    {errors.priority[0]}
+                  </p>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* Actions */}
+          <div className="flex flex-col-reverse gap-2 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end sm:gap-3">
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isUpdating}
+              className="w-full rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              disabled={isUpdating}
+              className="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+            >
+              {isUpdating ? "Saving..." : "Save Changes"}
+            </button>
+          </div>
+        </form>
+      </div>
     </Modal>
   );
 }

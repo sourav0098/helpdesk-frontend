@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { getDashboardStats } from "../services/dashboardService";
@@ -63,7 +64,7 @@ function Dashboard() {
     <div>
       {/* Page Heading */}
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-800">
           Dashboard Overview
         </h1>
         <p className="mt-2 text-sm text-slate-500">
@@ -72,43 +73,49 @@ function Dashboard() {
       </div>
 
       {/* Summary Cards */}
-      <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+      <div className="mt-6 sm:mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="rounded-xl border border-slate-100 bg-white p-4 sm:p-6 shadow-sm">
           <p className="text-sm font-medium text-slate-500">Total Tickets</p>
-          <h2 className="mt-4 text-3xl font-bold text-slate-800">
+          <h2 className="mt-3 sm:mt-4 text-3xl font-bold text-slate-800">
             {dashboardData?.totalTickets}
           </h2>
           <p className="mt-2 text-xs text-slate-400">All submitted tickets</p>
         </div>
 
-        <div className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-100 bg-white p-4 sm:p-6 shadow-sm">
           <p className="text-sm font-medium text-slate-500">Open Tickets</p>
-          <h2 className="mt-4 text-3xl font-bold text-blue-600">
+          <h2 className="mt-3 sm:mt-4 text-3xl font-bold text-blue-600">
             {dashboardData?.openTickets}
           </h2>
           <p className="mt-2 text-xs text-slate-400">Waiting for attention</p>
         </div>
 
-        <div className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-100 bg-white p-4 sm:p-6 shadow-sm">
           <p className="text-sm font-medium text-slate-500">In Progress</p>
-          <h2 className="mt-4 text-3xl font-bold text-orange-500">
+          <h2 className="mt-3 sm:mt-4 text-3xl font-bold text-orange-500">
             {dashboardData?.inProgressTickets}
           </h2>
-          <p className="mt-2 text-xs text-slate-400">Currently being handled</p>
+          <p className="mt-2 text-xs text-slate-400">
+            Currently being handled
+          </p>
         </div>
 
-        <div className="rounded-xl border border-slate-100 bg-white p-6 shadow-sm">
+        <div className="rounded-xl border border-slate-100 bg-white p-4 sm:p-6 shadow-sm">
           <p className="text-sm font-medium text-slate-500">Resolved</p>
-          <h2 className="mt-4 text-3xl font-bold text-green-600">
+          <h2 className="mt-3 sm:mt-4 text-3xl font-bold text-green-600">
             {dashboardData?.resolvedTickets}
           </h2>
-          <p className="mt-2 text-xs text-slate-400">Successfully completed</p>
+          <p className="mt-2 text-xs text-slate-400">
+            Successfully completed
+          </p>
         </div>
       </div>
 
       {/* Recent Tickets */}
-      <div className="mt-10 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm">
-        <div className="flex items-center justify-between border-b border-slate-100 p-6">
+      <div className="mt-8 sm:mt-10 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm">
+
+        {/* Responsive section heading */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 p-4 sm:p-6">
           <div>
             <h2 className="text-lg font-semibold text-slate-800">
               Recent Tickets
@@ -120,14 +127,15 @@ function Dashboard() {
 
           <button
             onClick={() => navigate("/tickets")}
-            className="cursor-pointer text-sm font-medium text-blue-600 hover:text-blue-700"
+            className="cursor-pointer self-start text-sm font-medium text-blue-600 hover:text-blue-700"
           >
             View All
           </button>
         </div>
 
+        {/* Horizontal scrolling for smaller screens */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="w-full min-w-[900px] text-left">
             <thead className="bg-slate-50 text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-6 py-4 font-semibold">Ticket ID</th>
