@@ -6,7 +6,7 @@ function NavBar() {
 
   return (
     <header className="bg-white h-16 flex items-center justify-between px-8 shadow-sm">
-      <h2 className="text-lg font-semibold text-slate-800">Dashboard</h2>
+      <h2 className="text-lg font-semibold text-slate-800">HelpDesk</h2>
 
       <div className="flex items-center gap-3">
         <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold">

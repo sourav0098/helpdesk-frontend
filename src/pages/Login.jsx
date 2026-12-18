@@ -176,20 +176,7 @@ function Login() {
               <p className="text-red-500 text-sm mt-1">{errors.password[0]}</p>
             )}
           </div>
-          {/* Remember Me */}
-          <div className="flex items-center justify-between mb-6">
-            <label className="flex items-center gap-2 text-sm text-slate-600">
-              <input type="checkbox" className="accent-blue-600" />
-              Remember me
-            </label>
 
-            <button
-              type="button"
-              className="text-sm text-blue-600 hover:text-blue-700"
-            >
-              Forgot password?
-            </button>
-          </div>
           {/* Login */}
           <button
             type="submit"

@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { TICKET_CONFIG } from "../config/ticketConfig";
 
 function Tickets() {
-  const { token } = useAuth();
+  const { token,user } = useAuth();
 
   const [tickets, setTickets] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -127,17 +127,20 @@ function Tickets() {
           <p className="mt-3 text-sm text-slate-500">
             Showing {filteredTickets.length}
             <span className="font-normal text-slate-500">
-              {" "}tickets out of {totalTickets} tickets
+              {" "}
+              tickets out of {totalTickets} tickets
             </span>
           </p>
         </div>
-
-        <Link
-          to="/create-ticket"
-          className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white hover:bg-blue-700"
-        >
-          Create Ticket
-        </Link>
+        {["admin", "customer"].includes(user?.role) && (
+          // Create Ticket button
+          <Link
+            to="/create-ticket"
+            className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white hover:bg-blue-700"
+          >
+            Create Ticket
+          </Link>
+        )}
       </div>
 
       {/* Search and Filters */}

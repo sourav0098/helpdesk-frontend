@@ -1,9 +1,8 @@
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router";
 
 function SideBar() {
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
   const navigate = useNavigate();
 
   // Log out the user and redirect to login page
@@ -12,85 +11,59 @@ function SideBar() {
     navigate("/login");
   };
 
+  // Reuse the same styling for all navigation links
+  const linkStyles = ({ isActive }) =>
+    `block text-sm font-medium p-3 rounded-lg ${
+      isActive
+        ? "text-white bg-slate-800"
+        : "text-slate-300 hover:text-white hover:bg-slate-800"
+    }`;
+
   return (
     <aside className="fixed w-64 min-h-screen bg-slate-900 text-white p-5">
       <h2 className="text-2xl font-bold mb-8">HelpDesk</h2>
 
       <nav>
         <ul className="flex flex-col gap-4 list-none">
-          <li>
-            <NavLink
-              to="/dashboard"
-              className={({ isActive }) =>
-                `block text-sm font-medium p-3 rounded-lg ${
-                  isActive
-                    ? "text-white bg-slate-800"
-                    : "text-slate-300 hover:text-white hover:bg-slate-800"
-                }`
-              }
-            >
-              Dashboard
-            </NavLink>
-          </li>
-          <li>
-            <NavLink
-              to="/agents"
-              className={({ isActive }) =>
-                `block text-sm font-medium p-3 rounded-lg ${
-                  isActive
-                    ? "text-white bg-slate-800"
-                    : "text-slate-300 hover:text-white hover:bg-slate-800"
-                }`
-              }
-            >
-              Agents
-            </NavLink>
-          </li>
+          {/* Admin-only links */}
+          {user?.role === "admin" && (
+            <>
+              <li>
+                <NavLink to="/dashboard" className={linkStyles}>
+                  Dashboard
+                </NavLink>
+              </li>
 
+              <li>
+                <NavLink to="/agents" className={linkStyles}>
+                  Agents
+                </NavLink>
+              </li>
+            </>
+          )}
+
+          {/* Links available to all authenticated users */}
           <li>
-            <NavLink
-              to="/tickets"
-              className={({ isActive }) =>
-                `block text-sm font-medium p-3 rounded-lg ${
-                  isActive
-                    ? "text-white bg-slate-800"
-                    : "text-slate-300 hover:text-white hover:bg-slate-800"
-                }`
-              }
-            >
+            <NavLink to="/tickets" className={linkStyles}>
               Tickets
             </NavLink>
           </li>
 
-          <li>
-            <NavLink
-              to="/create-ticket"
-              className={({ isActive }) =>
-                `block text-sm font-medium p-3 rounded-lg ${
-                  isActive
-                    ? "text-white bg-slate-800"
-                    : "text-slate-300 hover:text-white hover:bg-slate-800"
-                }`
-              }
-            >
-              Create Ticket
-            </NavLink>
-          </li>
+          {/* Customer and Admin only page  */}
+          {["customer", "admin"].includes(user?.role) && (
+            <li>
+              <NavLink to="/create-ticket" className={linkStyles}>
+                Create Ticket
+              </NavLink>
+            </li>
+          )}
 
           <li>
-            <NavLink
-              to="/profile"
-              className={({ isActive }) =>
-                `block text-sm font-medium p-3 rounded-lg ${
-                  isActive
-                    ? "text-white bg-slate-800"
-                    : "text-slate-300 hover:text-white hover:bg-slate-800"
-                }`
-              }
-            >
+            <NavLink to="/profile" className={linkStyles}>
               My Profile
             </NavLink>
           </li>
+
           <li>
             <button
               type="button"

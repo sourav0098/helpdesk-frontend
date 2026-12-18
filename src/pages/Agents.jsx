@@ -1,9 +1,9 @@
-
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { getAgents } from "../services/ticketService";
 import { updateUserStatus } from "../services/userService";
 import ConfirmAgentStatusModal from "../components/ConfirmAgentStatusModal";
+import AddAgentModal from "../components/AddAgentModal";
 
 function Agents() {
   const { token } = useAuth();
@@ -20,6 +20,8 @@ function Agents() {
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [statusError, setStatusError] = useState("");
+
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchAgents = async () => {
@@ -82,6 +84,21 @@ function Agents() {
     }
   };
 
+  // Refresh the agent list after creating a new agent
+  const refreshAgents = async () => {
+    try {
+      const { response, data } = await getAgents(token);
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to fetch agents");
+      }
+
+      setAgents(data.agents);
+    } catch (error) {
+      setError(error.message);
+    }
+  };
+
   return (
     <div>
       {/* Page Header */}
@@ -95,7 +112,10 @@ function Agents() {
           </p>
         </div>
 
-        <button className="cursor-pointer rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
+        <button
+          onClick={() => setIsAddModalOpen(true)}
+          className="cursor-pointer rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+        >
           Add Agent
         </button>
       </div>
@@ -127,9 +147,7 @@ function Agents() {
       {/* Agents Table */}
       <div className="overflow-hidden rounded-xl border border-slate-100 bg-white shadow-sm">
         <div className="border-b border-slate-100 p-6">
-          <h2 className="text-lg font-semibold text-slate-800">
-            All Agents
-          </h2>
+          <h2 className="text-lg font-semibold text-slate-800">All Agents</h2>
           <p className="mt-1 text-sm text-slate-500">
             View and manage your registered support agents.
           </p>
@@ -149,35 +167,39 @@ function Agents() {
             <tbody className="divide-y divide-slate-100">
               {isLoading ? (
                 <tr>
-                  <td colSpan="4" className="px-6 py-10 text-center text-slate-500">
+                  <td
+                    colSpan="4"
+                    className="px-6 py-10 text-center text-slate-500"
+                  >
                     Loading agents...
                   </td>
                 </tr>
               ) : error ? (
                 <tr>
-                  <td colSpan="4" className="px-6 py-10 text-center text-red-600">
+                  <td
+                    colSpan="4"
+                    className="px-6 py-10 text-center text-red-600"
+                  >
                     {error}
                   </td>
                 </tr>
               ) : agents.length === 0 ? (
                 <tr>
-                  <td colSpan="4" className="px-6 py-10 text-center text-slate-500">
+                  <td
+                    colSpan="4"
+                    className="px-6 py-10 text-center text-slate-500"
+                  >
                     No agents found.
                   </td>
                 </tr>
               ) : (
                 agents.map((agent) => (
-                  <tr
-                    key={agent._id}
-                    className="transition hover:bg-slate-50"
-                  >
+                  <tr key={agent._id} className="transition hover:bg-slate-50">
                     <td className="px-6 py-4 font-medium text-slate-800">
                       {agent.fname} {agent.lname}
                     </td>
 
-                    <td className="px-6 py-4 text-slate-600">
-                      {agent.email}
-                    </td>
+                    <td className="px-6 py-4 text-slate-600">{agent.email}</td>
 
                     <td className="px-6 py-4">
                       <span
@@ -211,7 +233,7 @@ function Agents() {
         </div>
       </div>
 
-      {/* Confirmation Modal */}
+      {/* Confirmation Agent Activation or Deactivation Modal */}
       <ConfirmAgentStatusModal
         isOpen={isConfirmOpen}
         onClose={() => setIsConfirmOpen(false)}
@@ -220,6 +242,13 @@ function Agents() {
         isActive={selectedAgent?.isActive}
         statusError={statusError}
         agentName={`${selectedAgent?.fname || ""} ${selectedAgent?.lname || ""}`}
+      />
+
+      {/* Add new agent modal */}
+      <AddAgentModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        onAgentCreated={refreshAgents}
       />
     </div>
   );
